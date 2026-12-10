@@ -13,7 +13,7 @@ SELECT  DISTINCT    Patients.PATIENT_NO
         INNER JOIN  CM_PATIENT_ENCOUNTER        Encounters  ON (Encounters.ENCOUNTER_NO = Diagnoses.ENCOUNTER_NO)
         INNER JOIN  CM_DIAGNOSIS                Diaglist    ON (DiagList.CODING_METHOD  = Diagnoses.CODING_METHOD
                                                             AND DiagList.DIAGNOSIS_CODE = Diagnoses.DIAGNOSIS_CODE)
-        INNER JOIN  Patient                     Patients    ON (Patients.PATIENT_NO     = Encounters.PATIENT_NO)
+        INNER JOIN  Patient                      Patients    ON (Patients.PATIENT_NO     = Encounters.PATIENT_NO)
         WHERE   1=1
              AND  DIAGNOSES.DIAGNOSIS_CODE IN 
                 (
@@ -54,8 +54,5 @@ procedure_diagnosis_filtered AS (
 
 select *
 from procedure_diagnosis_filtered
-where rownum < 600;
+;
 
-select *
-from PATIENT_ICD10_HEADER 
-where rownum < 10;
