@@ -20,11 +20,12 @@ WITH SourceProcedures AS (
                 ,   CMPatient.ENCOUNTER_NO                         AS ENCOUNTER_NO
                 ,   CMProc.PROCEDURE_CODE                          AS OPCS4_CODE
                 ,   CMProc.PROCEDURE_DATE                          AS PROCEDURE_DATE
-                ,ROUND((Procedures.PROCEDURE_DATE-Patients.DATE_OF_BIRTH)/365.24,2) AS AGE_AT_SURGERY
-                ,  CASE
+                ,   ROUND((Procedures.PROCEDURE_DATE-Patients.DATE_OF_BIRTH)/365.24,2) AS AGE_AT_SURGERY
+                ,   CASE
                         WHEN CMProc.Rank = 1 THEN 'Y'
                         ELSE 'N'
-                   END                                         AS PRIMARY_PROCEDURE
+                    END                                             AS PRIMARY_PROCEDURE
+                ,   Patients.NHS_NUMBER                             AS NHS_NUMBER
             FROM            PATIENT                         Patients           
             INNER JOIN      PATIENT_INTERVENTION            Interventions       ON (Interventions.PATIENT_NO        = Patients.PATIENT_NO)
             INNER JOIN      INTERVENTION_PROCEDURE          Procedures          ON (Procedures.INTERVENTION_ID      = Interventions.INTERVENTION_ID
@@ -40,26 +41,46 @@ WITH SourceProcedures AS (
             LEFT JOIN       OPCS4_PACKAGE_DETAIL            OPCS4PDET           ON (OPCS4PDET.OPCS_PACKAGE_ID       = Operations.OPCS_PACKAGE_ID)
             LEFT JOIN       OPCS4_DETAIL                    OPCS4DET            ON (OPCS4DET.CODE                   = OPCS4PDET.CODE)
             WHERE UPPER(CMProc.PROCEDURE_CODE) IN (
-                'W41.4', -- REV ONE COMPONENT TOTAL PROS REPLACE KNEE JOINT NOT CEMENT
-                'W39.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NEC
-                'W42.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NEC
-                'W39.9', -- OTHER TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT UNSPECIFIED
-                'W38.4', -- REV ONE COMPONENT TOTAL PROS REPLACE HIP JOINT NOT USING CEM
-                'W38.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NOT US
-                'W42.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NEC
-                'W40.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT USING CEM
-                'W39.4', -- ATTENTION TO TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NEC
-                'W42.4', -- ATTENTION TO TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NEC
-                'W38.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NOT USING
-                'W37.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT USING
-                'W41.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NOT USING
-                'W42.6', -- ARTHROLYSIS OF TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT
-                'W37.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT USING CEME
-                'W41.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NOT
-                'W48.1', -- PRIMARY PROSTHETIC REPLACEMENT OF HEAD OF FEMUR NEC
-                'W37.8', -- TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT USIN [OTHER SPECIFIED]
-                'W39.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NEC
-                'W40.3'  -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT USING
+              -- REVISION PROCEDURES
+                            'W41.4', -- REV ONE COMPONENT TOTAL PROS REPLACE KNEE JOINT NOT CEMENT
+                            'W42.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NEC
+                            'W38.4', -- REV ONE COMPONENT TOTAL PROS REPLACE HIP JOINT NOT USING CEM
+                            'W38.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NOT USING CEMENT
+                            'W37.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT USING CEMENT
+                            'W41.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NOT USING CEMENT
+                            'W39.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NEC
+                            'W40.3', -- REVISION OF TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT USING CEMENT
+                            'W46.3', -- Revision of prosthetic replacement of head of femur using cement
+                            'W48.3', -- Revision of prosthetic replacement of head of femur NEC
+                            
+                            -- PRIMARY REPLACEMENT PROCEDURES
+                            'W39.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NEC
+                            'W42.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NEC
+                            'W40.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT USING CEMENT
+                            'W38.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NOT USING CEMENT
+                            'W41.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NOT USING CEMENT
+                            'W37.1', -- PRIMARY TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT USING CEMENT
+                            'W48.1', -- Primary prosthetic replacement of head of femur NEC
+                            'W46.1', -- Primary prosthetic replacement of head of femur using cement
+                            
+                            -- CONVERSION PROCEDURES
+                            'W46.0', -- Conversion from previous cemented prosthetic replacement of head of femur
+                            'W46.2', -- Conversion to prosthetic replacement of head of femur using cement
+                            'W48.0', -- Conversion from previous prosthetic replacement of head of femur NEC
+                            'W48.2', -- Conversion to prosthetic replacement of head of femur NEC
+                            
+                            -- OTHER / ATTENTION / UNSPECIFIED PROCEDURES
+                            'W39.9', -- OTHER TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT UNSPECIFIED
+                            'W39.4', -- ATTENTION TO TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT NEC
+                            'W42.4', -- ATTENTION TO TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT NEC
+                            'W42.6', -- ARTHROLYSIS OF TOTAL PROSTHETIC REPLACEMENT OF KNEE JOINT
+                            'W37.8', -- OTHER SPECIFIED TOTAL PROSTHETIC REPLACEMENT OF HIP JOINT USING CEMENT
+                            'W46.8', -- Other specified prosthetic replacement of head of femur using cement
+                            'W48.4', -- Attention to prosthetic replacement of head of femur NEC
+                            'W48.9', -- Unspecified other prosthetic replacement of head of femur
+                            'W48.5', -- Closed reduction of dislocated prosthetic replacement of head of femur
+                            'W46.9', -- Unspecified prosthetic replacement of head of femur using cement
+                            'W48.8'  -- Other specified other prosthetic replacement of head of femur
         )
             AND 
             CMProc.PROCEDURE_DATE     >= TO_DATE('&GlobalStartDate')
@@ -85,4 +106,6 @@ FROM   RankedProcedures
 WHERE  RankedProcedures.MATCH_RANK = 1
    ;
 
-
+SELECT *
+FROM DEBIT_PROCEDURES
+WHERE RANK = 1;

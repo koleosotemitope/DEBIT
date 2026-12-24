@@ -1,14 +1,23 @@
 
+-- $Database = LIVE_EPR
+-- $Dataframe = Drop DEBIT_PROCEDURES_DIAG
+ALTER SESSION SET NLS_DATE_FORMAT = 'DD-MON-YYYY HH24:MI:SS'
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE DEBIT_PROCEDURES_DIAG'; EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+-- $Dataframe = Create DEBIT_PROCEDURES_DIAG
+CREATE TABLE DEBIT_PROCEDURES_DIAG AS
+
 
 With procedure_diagnosis AS (
     SELECT *
     FROM DEBIT_PROCEDURES
 ),
 Diagnosis AS (
-SELECT  DISTINCT    Patients.PATIENT_NO
-                 ,  DIAGNOSES.DIAGNOSIS_CODE
-                 , Encounters.ENCOUNTER_NO
-                 , Diaglist.DESCRIPTION
+SELECT  DISTINCT    Patients.PATIENT_NO                       AS PATIENT_NO
+                 ,  DIAGNOSES.DIAGNOSIS_CODE                   AS DIAGNOSIS_CODE    
+                 ,  Encounters.ENCOUNTER_NO                     AS ENCOUNTER_NO
+                 ,  Diaglist.DESCRIPTION                        AS DESCRIPTION
         FROM        CM_ENCOUNTER_DIAGNOSIS      Diagnoses
         INNER JOIN  CM_PATIENT_ENCOUNTER        Encounters  ON (Encounters.ENCOUNTER_NO = Diagnoses.ENCOUNTER_NO)
         INNER JOIN  CM_DIAGNOSIS                Diaglist    ON (DiagList.CODING_METHOD  = Diagnoses.CODING_METHOD
@@ -18,23 +27,23 @@ SELECT  DISTINCT    Patients.PATIENT_NO
              AND  DIAGNOSES.DIAGNOSIS_CODE IN 
                 (
                  'T845', -- Infection due to internal joint prosthesis
-            'T840', -- Mechanical complication of joint prosthesis
-            'T841', -- Mechanical complication of fixation device, limb
-            'T842', -- Mechanical complication of fixation device, other bones
-            'T843', -- Mechanical complication of other bone devices
-            'T844', -- Mechanical complication of other orthopaedic devices
-            'T846', -- Infection due to internal fixation device
-            'T847', -- Infection due to other orthopaedic devices
-            'T848', -- Other orthopaedic implant complications
-            'T849', -- Unspecified orthopaedic implant complication
-            'M000', -- Staphylococcal arthritis
-            'M001', -- Pneumococcal arthritis
-            'M002', -- Streptococcal arthritis
-            'M008', -- Other specified bacterial arthritis
-            'M009', -- Pyogenic arthritis, unspecified
-            'M651', -- Infective tenosynovitis
-            'M244', -- Recurrent joint dislocation
-            'M255'  -- Joint pain
+                 'T840', -- Mechanical complication of joint prosthesis
+                 'T841', -- Mechanical complication of fixation device, limb
+                 'T842', -- Mechanical complication of fixation device, other bones
+                 'T843', -- Mechanical complication of other bone devices
+                 'T844', -- Mechanical complication of other orthopaedic devices
+                 'T846', -- Infection due to internal fixation device
+                 'T847', -- Infection due to other orthopaedic devices
+                 'T848', -- Other orthopaedic implant complications
+                 'T849', -- Unspecified orthopaedic implant complication
+                 'M000', -- Staphylococcal arthritis
+                 'M001', -- Pneumococcal arthritis
+                 'M002', -- Streptococcal arthritis
+                 'M008', -- Other specified bacterial arthritis
+                 'M009', -- Pyogenic arthritis, unspecified
+                 'M651', -- Infective tenosynovitis
+                 'M244', -- Recurrent joint dislocation
+                 'M255'  -- Joint pain
                         )
            -- OR REPLACE(DIAGNOSES.DIAGNOSIS_CODE, '.', '') LIKE 'M01%'
            -- OR REPLACE(DIAGNOSES.DIAGNOSIS_CODE, '.', '') LIKE 'M86%'
