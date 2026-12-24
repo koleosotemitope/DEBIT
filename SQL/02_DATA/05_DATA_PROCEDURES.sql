@@ -25,8 +25,6 @@ WITH    Visits AS (
 
 
     ,   Procedures AS (
-
-            
         SELECT DISTINCT Visits.PATIENT_ID                                               AS PATIENT_ID
                     ,   Visits.VISIT_ID                                                 AS VISIT_ID
                     ,   Procedures.PROCEDURE_DATE                                       AS PROCEDURE_DATE
